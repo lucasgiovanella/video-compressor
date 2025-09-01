@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compressor de Vídeo</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Compressor de Vídeo</h1>
+            <p>Comprima seus vídeos de forma simples e rápida</p>
+        </header>
+
+        <main>
+            <!-- Seção de Setup do FFmpeg -->
+            <div class="setup-section" id="setupSection" style="display: none;">
+                <div class="setup-content">
+                    <h3>Configuração Inicial</h3>
+                    <p>O FFmpeg é necessário para comprimir vídeos. Vamos configurá-lo automaticamente.</p>
+                    
+                    <div class="setup-status" id="setupStatus">
+                        <div class="status-item">
+                            <span class="status-icon" id="checkIcon">⏳</span>
+                            <span class="status-text" id="checkText">Verificando FFmpeg...</span>
+                        </div>
+                    </div>
+                    
+                    <div class="setup-download" id="setupDownload" style="display: none;">
+                        <p>FFmpeg não encontrado. Baixando automaticamente...</p>
+                        <div class="download-progress">
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="downloadProgressFill"></div>
+                                <span class="progress-text" id="downloadProgressText">0%</span>
+                            </div>
+                            <div class="download-details">
+                                <span id="downloadStatus">Preparando download...</span>
+                                <span id="downloadSpeed"></span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="setup-actions" id="setupActions" style="display: none;">
+                        <button class="setup-btn" id="downloadBtn">Baixar FFmpeg</button>
+                        <button class="setup-btn secondary" id="retryBtn" style="display: none;">Tentar Novamente</button>
+                    </div>
+                    
+                    <div class="setup-error" id="setupError" style="display: none;">
+                        <p class="error-message" id="errorText">Erro ao configurar FFmpeg.</p>
+                        <small>Você pode instalar o FFmpeg manualmente e reiniciar o aplicativo.</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Área de Upload -->
+            <div class="upload-section" id="uploadSection">
+                <div class="drop-zone" id="dropZone">
+                    <div class="drop-content">
+                        <div class="upload-icon">⬆</div>
+                        <h3>Arraste seu vídeo aqui</h3>
+                        <p>ou</p>
+                        <button class="select-btn" id="selectBtn">Selecionar Arquivo</button>
+                        <small>Formatos suportados: MP4, AVI, MOV, WMV, FLV, WEBM, MKV</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Informações do arquivo selecionado -->
+            <div class="file-info" id="fileInfo" style="display: none;">
+                <div class="file-details">
+                    <div class="file-icon">▶</div>
+                    <div class="file-text">
+                        <h4 id="fileName">arquivo.mp4</h4>
+                        <p id="filePath">/caminho/para/arquivo.mp4</p>
+                    </div>
+                    <button class="remove-btn" id="removeBtn">×</button>
+                </div>
+            </div>
+
+            <!-- Configurações -->
+            <div class="settings-section" id="settingsSection" style="display: none;">
+                <h3>Configurações de Compressão</h3>
+                
+                <div class="setting-group">
+                    <label for="qualitySlider">Qualidade (CRF):</label>
+                    <div class="slider-container">
+                        <input type="range" id="qualitySlider" min="18" max="35" value="25">
+                        <span class="slider-value" id="qualityValue">25</span>
+                    </div>
+                    <small>Menor valor = maior qualidade e arquivo maior</small>
+                </div>
+
+                <div class="setting-group">
+                    <label for="heightSlider">Altura do vídeo (pixels):</label>
+                    <div class="slider-container">
+                        <input type="range" id="heightSlider" min="480" max="1080" step="120" value="720">
+                        <span class="slider-value" id="heightValue">720p</span>
+                    </div>
+                    <small>A largura será ajustada automaticamente</small>
+                </div>
+
+                <button class="compress-btn" id="compressBtn">
+                    Iniciar Compressão
+                </button>
+            </div>
+
+            <!-- Progresso -->
+            <div class="progress-section" id="progressSection" style="display: none;">
+                <h3>Progresso da Compressão</h3>
+                
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                    <span class="progress-text" id="progressText">0%</span>
+                </div>
+                
+                <div class="progress-details">
+                    <div class="progress-time">
+                        <span id="currentTime">00:00:00</span> / <span id="totalTime">00:00:00</span>
+                    </div>
+                    <div class="progress-status" id="progressStatus">Iniciando compressão...</div>
+                </div>
+
+                <div class="progress-log" id="progressLog"></div>
+            </div>
+
+            <!-- Resultado -->
+            <div class="result-section" id="resultSection" style="display: none;">
+                <div class="result-success" id="resultSuccess" style="display: none;">
+                    <div class="result-icon">✓</div>
+                    <h3>Compressão Concluída!</h3>
+                    <p>Seu vídeo foi comprimido com sucesso.</p>
+                    <div class="result-actions">
+                        <button class="open-folder-btn" id="openFolderBtn">
+                            Abrir Pasta
+                        </button>
+                        <button class="compress-another-btn" id="compressAnotherBtn">
+                            Comprimir Outro
+                        </button>
+                    </div>
+                </div>
+
+                <div class="result-error" id="resultError" style="display: none;">
+                    <div class="result-icon">×</div>
+                    <h3>Erro na Compressão</h3>
+                    <p id="errorMessage">Ocorreu um erro durante a compressão.</p>
+                    <button class="try-again-btn" id="tryAgainBtn">
+                        Tentar Novamente
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>Os vídeos comprimidos são salvos em: <strong>Documentos/Videos Comprimidos</strong></p>
+        </footer>
+    </div>
+
+    <script src="renderer.js"></script>
+</body>
+</html>
